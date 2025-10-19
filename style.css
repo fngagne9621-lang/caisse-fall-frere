@@ -1,0 +1,37 @@
+/* Styles based on original dark theme */
+:root {
+  --primary:#1e40af;
+  --success:#10b981;
+  --danger:#ef4444;
+  --bg:#111827;
+  --card:#1f2937;
+  --text:#f9fafb;
+  --input:#374151;
+}
+*{box-sizing:border-box}
+body { font-family: Arial, sans-serif; background:var(--bg); color:var(--text); margin:0; padding:12px; }
+.wrap { max-width:1200px; margin:0 auto; }
+.muted{ color:#9ca3af; font-size:13px; }
+.grid{ display:grid; grid-template-columns:2fr 1.2fr; gap:12px; margin-top:12px; }
+.card{ background:var(--card); border-radius:8px; padding:12px; margin-bottom:12px; }
+input, select, button { padding:8px; border-radius:6px; border:none; font-size:14px; background:var(--input); color:var(--text); }
+button { cursor:pointer; }
+.btn { background:#374151; color:var(--text); padding:8px 10px; border-radius:6px; border:none; }
+.btn.primary{ background:var(--primary); }
+.btn.success{ background:var(--success); }
+.btn.danger{ background:var(--danger); }
+.btn.warn{ background:#f59e0b; color:#111827; }
+table { width:100%; border-collapse:collapse; margin-top:8px; }
+th, td { padding:8px; border-bottom:1px solid #263040; font-size:14px; text-align:left; }
+.video-box { max-height:300px; overflow:hidden; border-radius:6px; background:#000; margin-top:8px; display:flex; align-items:center; justify-content:center; }
+video { width:100%; max-height:300px; }
+.flex { display:flex; gap:8px; align-items:center; }
+.results { background:#0b1220; padding:8px; border-radius:6px; max-height:240px; overflow:auto; margin-top:6px; }
+.result-item{ padding:6px; cursor:pointer; border-bottom:1px solid #263040; }
+.result-item:hover{ background:#111827; }
+.red-stock{ color:var(--danger); font-weight:600; }
+.splash{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:var(--bg); z-index:9999; }
+.splash-content{ text-align:center; color:var(--text); }
+.logo-ff{ font-family:Inter, Arial, sans-serif; font-weight:700; font-size:48px; background:#111827; color:#fff; width:96px; height:96px; display:flex; align-items:center; justify-content:center; border-radius:12px; margin:0 auto 12px; }
+.splash-text{ color:#9ca3af; }
+@media(max-width:900px){ .grid{ grid-template-columns:1fr; } }

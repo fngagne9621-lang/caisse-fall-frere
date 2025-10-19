@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Quincaillerie Fall et Frère Caisse</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="splash" class="splash">
+  <div class="splash-content">
+    <div class="logo-ff">FF</div>
+    <div class="splash-text">Chargement de la caisse...</div>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none;">
+
+  <header class="card header" style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;gap:12px;align-items:center;">
+      <div style="font-weight:700;font-size:18px;">Fall & Frère</div>
+      <div>
+        <h1 style="margin:0;">Quincaillerie Fall et Frère Caisse</h1>
+        <div class="muted">Birkelane — Route Nationale (en face de la pharmacie)</div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div>Somme totale vendue : <strong id="totalSold">0</strong> XOF</div>
+      <div style="margin-top:8px;" class="flex">
+        <button class="btn primary" id="beepToggle" onclick="toggleBeep()">🔊 Bip</button>
+        <button class="btn" onclick="downloadSalesCSV()">Exporter CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Scanner & Ajout rapide</h2>
+        <div class="flex" style="gap:8px;align-items:center;">
+          <button class="btn" id="startScannerBtn" onclick="startCamera()">Scanner un produit</button>
+          <button class="btn" id="stopScannerBtn" onclick="stopCamera()">Arrêter caméra</button>
+          <div id="scannerStatus" class="muted">Statut: inactif</div>
+        </div>
+        <div class="video-box"><video id="video" playsinline muted></video></div>
+        <div>Dernier code scanné : <strong id="lastCode">—</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>Ajouter / Renouveler produit</h2>
+        <div id="addMsg" class="muted"></div>
+        <input id="stockBarcodeScan" placeholder="Code barre" />
+        <input id="stockName" placeholder="Nom produit (ex: Fil électrique)" />
+        <div class="flex" style="gap:8px;">
+          <input id="stockPrice" type="number" placeholder="Prix (XOF)" />
+          <input id="stockQty" type="number" placeholder="Quantité initiale" />
+          <select id="unitType">
+            <option value="unit">Unité (pcs)</option>
+            <option value="meter">Longueur (m)</option>
+            <option value="kg">Poids (kg)</option>
+          </select>
+        </div>
+        <div class="flex" style="gap:8px;margin-top:8px;">
+          <button class="btn success" id="addProductBtn" onclick="addOrUpdateProductScan()">Ajouter / Renouveler</button>
+          <button class="btn" onclick="prefillFromLastScan()">Préremplir depuis dernier scan</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Catalogue</h2>
+        <div class="flex" style="margin-bottom:8px;">
+          <input id="catalogSearch" placeholder="Rechercher par nom ou code" oninput="catalogSearch(this.value)" style="flex:1" />
+        </div>
+        <div id="catalogResults" class="results"></div>
+        <table>
+          <thead><tr><th>Nom</th><th>Code</th><th>Prix</th><th>Stock</th><th>Type</th><th>Action</th></tr></thead>
+          <tbody id="productList"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Panier</h2>
+        <div class="flex" style="gap:8px;">
+          <input id="productSearch" placeholder="Nom ou code" oninput="searchProduct(this.value)" style="flex:1"/>
+        </div>
+        <div id="searchResults" class="results"></div>
+
+        <table>
+          <thead><tr><th>Produit</th><th>Qté</th><th>Prix</th><th></th></tr></thead>
+          <tbody id="cartList"></tbody>
+        </table>
+
+        <div class="flex" style="justify-content:space-between;align-items:center;margin-top:8px;">
+          <div><strong>Total :</strong> <span id="totalPrice">0</span> XOF</div>
+          <div class="flex" style="gap:8px;">
+            <button class="btn success" onclick="checkout('Espèces')">Encaisser Espèces</button>
+            <button class="btn primary" onclick="checkout('Carte')">Encaisser Carte</button>
+            <button class="btn warn" onclick="createQuote()">Créer devis</button>
+            <button class="btn" onclick="printLastReceipt()" id="printBtn" disabled>🖨️ Imprimer le reçu</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ventes récentes</h2>
+
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+          <div>
+            Du <input type="date" id="startDate"> Heure <input type="time" id="startTime" value="00:00">
+          </div>
+          <div>
+            Au <input type="date" id="endDate"> Heure <input type="time" id="endTime" value="23:59">
+          </div>
+          <div class="flex">
+            <button class="btn" onclick="filterSales()">Filtrer</button>
+            <button class="btn" onclick="resetFilter()">Réinitialiser</button>
+          </div>
+        </div>
+
+        <div id="periodTotal" style="font-weight:700;margin-bottom:8px;">Total ventes sur la période : 0 XOF</div>
+
+        <div id="salesList" style="max-height:300px; overflow:auto;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<audio id="beep" src=""></audio>
+
+<script src="js/app_v31.js"></script>
+<script>
+// splash logic: show for 1.5s then reveal app
+document.addEventListener('DOMContentLoaded', ()=>{
+  setTimeout(()=>{
+    document.getElementById('splash').style.display='none';
+    document.getElementById('app').style.display='block';
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.register('service-worker.js').catch(e=>console.warn('sw reg',e));
+    }
+  }, 1500);
+});
+</script>
+</body>
+</html>
